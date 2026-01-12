@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教練空堂時段分析工具</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>教練空堂時段分析工具</h1>
+        <div class="description">
+            <p>上傳台北旗艦店和板橋店的教練空堂資料，系統會自動找出連續三個小時以上的空堂時段</p>
+        </div>
+        
+        <div class="upload-section">
+            <div class="file-input-group">
+                <label for="taipeiFile">台北旗艦店檔案：</label>
+                <input type="file" id="taipeiFile" accept=".xlsx,.xls" />
+                <span id="taipeiFileName" class="file-name"></span>
+            </div>
+            
+            <div class="file-input-group">
+                <label for="banqiaoFile">板橋店檔案：</label>
+                <input type="file" id="banqiaoFile" accept=".xlsx,.xls" />
+                <span id="banqiaoFileName" class="file-name"></span>
+            </div>
+            
+            <button id="analyzeBtn" class="analyze-btn" disabled>分析空堂時段</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>正在分析資料...</p>
+        </div>
+        
+        <div id="results" class="results-section" style="display: none;">
+            <h2>連續空堂時段分析結果</h2>
+            <div class="results-header">
+                <div id="resultsCount" class="results-count"></div>
+                <button id="exportBtn" class="export-btn">匯出文字格式</button>
+            </div>
+            
+            <div class="filters-section">
+                <h3>篩選條件</h3>
+                <div class="filter-container">
+                    <div class="filter-group">
+                        <label for="coachFilter">教練：</label>
+                        <select id="coachFilter" class="filter-select">
+                            <option value="">全部教練</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="storeFilter">場館：</label>
+                        <select id="storeFilter" class="filter-select">
+                            <option value="">全部場館</option>
+                            <option value="台北旗艦店">台北旗艦店</option>
+                            <option value="板橋店">板橋店</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="dateFilter">日期：</label>
+                        <input type="date" id="dateFilter" class="filter-input" />
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="hoursFilter">最少連續時數：</label>
+                        <select id="hoursFilter" class="filter-select">
+                            <option value="3" selected>連續3小時以上</option>
+                            <option value="2">連續2小時以上</option>
+                            <option value="4">連續4小時以上</option>
+                        </select>
+                    </div>
+                    
+                    <button id="clearFiltersBtn" class="clear-filters-btn">清除篩選</button>
+                </div>
+            </div>
+            
+            <div class="results-container">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>教練姓名</th>
+                            <th>場館</th>
+                            <th>日期</th>
+                            <th>連續空堂時段</th>
+                            <th>時數</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                    </tbody>
+                </table>
+            </div>
+            <div id="noResults" class="no-results" style="display: none;">
+                <p>未找到連續三個小時以上的空堂時段</p>
+            </div>
+        </div>
+        
+        <div id="exportModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>匯出文字格式</h3>
+                    <span class="close-btn" id="closeModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <p>以下內容已複製到剪貼簿：</p>
+                    <textarea id="exportText" class="export-textarea" readonly></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button id="copyAgainBtn" class="copy-btn">再次複製</button>
+                    <button id="closeModalBtn" class="close-modal-btn">關閉</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="copyToast" class="toast">✓ 已複製到剪貼簿</div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
